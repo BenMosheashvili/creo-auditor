@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# PyInstaller output (publish the exe via GitHub Releases instead)
+build/
+dist/
+*.spec
+
+# Offline wheel cache for build.bat
+wheels/
+
+# Local/user files
+rules_config.json
+*.xlsx
+~$*.xlsx
+
+# Creo files outside the test samples (your own models / homework)
+/*.inf
+/*.inf.*
+/*.prt
+/*.prt.*

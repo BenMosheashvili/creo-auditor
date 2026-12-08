@@ -1,0 +1,338 @@
+
+ PART SAMPLE_PART
+
+ EXTERNAL REFERENCES CONTROL: DON'T ALLOW TO REFERENCE ANY OTHER MODELS
+
+ MATERIAL FILENAME: PTC_SYSTEM_MTRL_PROPS
+
+Units info for the major system 'millimeter Kilogram Sec (mmKs)'
+
+                   Length  mm 
+                     Mass  kg 
+                    Force  mm kg / sec^2
+                     Time  sec 
+              Temperature  C 
+ FEATURES:
+
+
+ FEATURE NUMBER       1
+ INTERNAL FEATURE ID  34
+ CHILDREN = 100(#4) 147(#5) 191(#6) 281(#7) 377(#8) 
+
+
+ DATUM PLANE
+
+  NO.     ELEMENT NAME    INFO                                                  
+  ---     -------------   -------------                                         
+   1      Feature Name    Defined                                               
+   2      Constraints     Defined                                               
+   2.1    Constraint #1   Defined                                               
+   2.1.1  Constr Type     X Axis                                                
+   3      Flip Datum Dir  Defined                                               
+   4      Fit             Defined                                               
+   4.1    Fit Type        Default                                               
+
+ NAME = SIDE
+
+    FEATURE IS IN LAYER(S) :
+      1__DEF_PLANES - OPERATION = SHOWN
+
+
+ ********************
+
+
+ FEATURE NUMBER       2
+ INTERNAL FEATURE ID  36
+ CHILDREN = 100(#4) 147(#5) 191(#6) 281(#7) 377(#8) 
+
+
+ DATUM PLANE
+
+  NO.     ELEMENT NAME    INFO                                                  
+  ---     -------------   -------------                                         
+   1      Feature Name    Defined                                               
+   2      Constraints     Defined                                               
+   2.1    Constraint #1   Defined                                               
+   2.1.1  Constr Type     Y Axis                                                
+   3      Flip Datum Dir  Defined                                               
+   4      Fit             Defined                                               
+   4.1    Fit Type        Default                                               
+
+ NAME = TOP
+
+    FEATURE IS IN LAYER(S) :
+      1__DEF_PLANES - OPERATION = SHOWN
+
+
+ ********************
+
+
+ FEATURE NUMBER       3
+ INTERNAL FEATURE ID  38
+ CHILDREN = 100(#4) 147(#5) 191(#6) 281(#7) 377(#8) 
+
+
+ DATUM PLANE
+
+  NO.     ELEMENT NAME    INFO                                                  
+  ---     -------------   -------------                                         
+   1      Feature Name    Defined                                               
+   2      Constraints     Defined                                               
+   2.1    Constraint #1   Defined                                               
+   2.1.1  Constr Type     Z Axis                                                
+   3      Flip Datum Dir  Defined                                               
+   4      Fit             Defined                                               
+   4.1    Fit Type        Default                                               
+
+ NAME = FRONT
+
+    FEATURE IS IN LAYER(S) :
+      1__DEF_PLANES - OPERATION = SHOWN
+
+
+ ********************
+
+
+ FEATURE NUMBER       4
+ INTERNAL FEATURE ID  100
+ PARENTS = 34(#1) 36(#2) 38(#3) 
+ CHILDREN = 377(#8) 
+
+
+ COORDINATE SYSTEM
+
+  NO.     ELEMENT NAME                   INFO                                   
+  ---     -------------                  -------------                          
+   1      Feature Name                   Defined                                
+   2      Origin Constraints             Defined                                
+   2.1    Origin Constraint #1           Defined                                
+   2.1.1  Origin Constraint Reference    TOP:F2(DATUM PLANE)                    
+   2.2    Origin Constraint #2           Defined                                
+   2.2.1  Origin Constraint Reference    FRONT:F3(DATUM PLANE)                  
+   2.3    Origin Constraint #3           Defined                                
+   2.3.1  Origin Constraint Reference    SIDE:F1(DATUM PLANE)                   
+   3      Set Normal to Screen           Defined                                
+   4      Orient By Method               References Selection                   
+   5      First Axis Reference           TOP:F2(DATUM PLANE)                    
+   6      First Axis Option              Y Axis                                 
+   7      Flip First Axis Direction      Defined                                
+   8      Second Axis Reference          FRONT:F3(DATUM PLANE)                  
+   9      Second Axis Option             Z Axis                                 
+   10     Flip Second Axis Direction     Defined                                
+   11     Name Display Option            YES                                    
+   12     Display Zoom Dependent Option  NO                                     
+
+ NAME = CSYS_PART_DEF
+
+    FEATURE IS IN LAYER(S) :
+      2__DEF_CSYS - OPERATION = SHOWN
+
+
+ ********************
+
+
+ FEATURE NUMBER       5
+ INTERNAL FEATURE ID  147
+ PARENTS = 34(#1) 36(#2) 38(#3) 
+ CHILDREN = 191(#6) 281(#7) 377(#8) 
+
+
+ PROTRUSION: Extrude
+
+  NO.     ELEMENT NAME       INFO                                               
+  ---     -------------      -------------                                      
+   1      Feature Name       Defined                                            
+   2      Extrude Feat type  Solid                                              
+   3      Material           Add                                                
+   4      Body               Defined                                            
+   4.1    Use body           Selected                                           
+   4.2    Selected bodies    Body 1                                             
+   5      Section            Defined                                            
+   5.1    Setup Plane        Defined                                            
+   5.1.1  Sketching Plane    FRONT:F3(DATUM PLANE)                              
+   5.1.2  View Direction     Side 1                                             
+   5.1.3  Orientation        Right                                              
+   5.1.4  Reference          SIDE:F1(DATUM PLANE)                               
+   5.2    Sketch             Defined                                            
+   6      Feature Form       Solid                                              
+   7      Direction          Side 2                                             
+   8      Depth              Defined                                            
+   8.1    Side One           Defined                                            
+   8.1.1  Side One Depth     None                                               
+   8.2    Side Two           Defined                                            
+   8.2.1  Side Two Depth     Variable                                           
+   8.2.2  Value              120.000                                            
+
+ SECTION NAME = Section 1 
+
+
+    FEATURE'S ENTITIES AND GEOMETRY ARE IN LAYER(S):
+
+    Solid geometry of part SAMPLE_PART.
+      SOLID_GEOM - OPERATION = SHOWN
+
+ FEATURE'S DIMENSIONS:
+ d16 = (Displayed:) 120 General_Dims
+       (   Stored:) 120.0 ( 0.3, -0.3 ) 
+ d17 = (Displayed:) 70 General_Dims
+       (   Stored:) 70.0 ( 0.3, -0.3 ) 
+ d18 = (Displayed:) 30 General_Dims
+       (   Stored:) 30.0 ( 0.2, -0.2 ) 
+ d19 = (Displayed:) 25 General_Dims
+       (   Stored:) 25.0 ( 0.2, -0.2 ) 
+ d20 = (Displayed:) 15 General_Dims
+       (   Stored:) 15.0 ( 0.2, -0.2 ) 
+
+ ********************
+
+
+ FEATURE NUMBER       6
+ INTERNAL FEATURE ID  191
+ PARENTS = 34(#1) 147(#5) 
+ CHILDREN = 281(#7) 377(#8) 
+
+
+ PROTRUSION: Revolve
+
+  NO.      ELEMENT NAME         INFO                                            
+  ---      -------------        -------------                                   
+   1       Feature Name         Defined                                         
+   2       Extrude Feat type    Solid                                           
+   3       Material             Add                                             
+   4       Body                 Defined                                         
+   4.1     Use body             Selected                                        
+   4.2     Selected bodies      Body 1                                          
+   5       Section              Defined                                         
+   5.1     Setup Plane          Defined                                         
+   5.1.1   Sketching Plane      Surf:F5(EXTRUDE_1)                              
+   5.1.2   View Direction       Side 1                                          
+   5.1.3   Orientation          Top                                             
+   5.1.4   Reference            Surf:F5(EXTRUDE_1)                              
+   5.2     Sketch               Defined                                         
+   6       Feature Form         Solid                                           
+   7       Revolve Axis         Defined                                         
+   8       Revolve Axis Option  Internal Centerline                             
+   9       Direction            Side 2                                          
+   10      Angle                Defined                                         
+   10.1    Side One             Defined                                         
+   10.1.1  Side One Angle       None                                            
+   10.2    Side Two             Defined                                         
+   10.2.1  Side Two Angle       Variable                                        
+   10.2.2  Value                180.0                                           
+
+ SECTION NAME = Section 1 
+
+    FEATURE IS IN LAYER(S) :
+      3_ALL_AXES - OPERATION = SHOWN
+
+    FEATURE'S ENTITIES AND GEOMETRY ARE IN LAYER(S):
+
+    Solid geometry of part SAMPLE_PART.
+      SOLID_GEOM - OPERATION = SHOWN
+
+ FEATURE'S DIMENSIONS:
+ d22 = (Displayed:) 180
+       (   Stored:) 180.0 ( 0.5, -0.5 ) 
+ d23 = (Displayed:) 37 General_Dims
+       (   Stored:) 37.0 ( 0.3, -0.3 ) 
+ d24 = (Displayed:) 60
+       (   Stored:) 60.0 ( 0.5, -0.5 ) 
+ d27 = (Displayed:) 40 General_Dims Dia
+       (   Stored:) 40.0 ( 0.3, -0.3 ) 
+
+ ********************
+
+
+ FEATURE NUMBER       7
+ INTERNAL FEATURE ID  281
+ PARENTS = 147(#5) 191(#6) 
+
+
+ CUT: Extrude
+
+  NO.     ELEMENT NAME       INFO                                               
+  ---     -------------      -------------                                      
+   1      Feature Name       Defined                                            
+   2      Extrude Feat type  Solid                                              
+   3      Material           Remove                                             
+   4      Body               Defined                                            
+   4.1    Use body           Selected                                           
+   4.2    Selected bodies    Body 1                                             
+   5      Section            Defined                                            
+   5.1    Setup Plane        Defined                                            
+   5.1.1  Sketching Plane    Surf:F5(EXTRUDE_1)                                 
+   5.1.2  View Direction     Side 1                                             
+   5.1.3  Orientation        Top                                                
+   5.1.4  Reference          Surf:F5(EXTRUDE_1)                                 
+   5.2    Sketch             Defined                                            
+   6      Feature Form       Solid                                              
+   7      Material Side      Side One                                           
+   8      Direction          Side 2                                             
+   9      Depth              Defined                                            
+   9.1    Side One           Defined                                            
+   9.1.1  Side One Depth     Through All                                        
+   9.2    Side Two           Defined                                            
+   9.2.1  Side Two Depth     Through All                                        
+
+ SECTION NAME = Section 1 
+
+
+    FEATURE'S ENTITIES AND GEOMETRY ARE IN LAYER(S):
+
+    Solid geometry of part SAMPLE_PART.
+      SOLID_GEOM - OPERATION = SHOWN
+
+
+ ********************
+
+
+ FEATURE NUMBER       8
+ INTERNAL FEATURE ID  377
+ PARENTS = 100(#4) 147(#5) 191(#6) 
+
+
+ CUT: Revolve
+
+  NO.      ELEMENT NAME         INFO                                            
+  ---      -------------        -------------                                   
+   1       Feature Name         Defined                                         
+   2       Extrude Feat type    Solid                                           
+   3       Material             Remove                                          
+   4       Body                 Defined                                         
+   4.1     Use body             Selected                                        
+   4.2     Selected bodies      Body 1                                          
+   5       Section              Defined                                         
+   5.1     Setup Plane          Defined                                         
+   5.1.1   Sketching Plane      Surf:F5(EXTRUDE_1)                              
+   5.1.2   View Direction       Side 1                                          
+   5.1.3   Orientation          Top                                             
+   5.1.4   Reference            Surf:F5(EXTRUDE_1)                              
+   5.2     Sketch               Defined                                         
+   6       Feature Form         Solid                                           
+   7       Material Side        Side Two                                        
+   8       Revolve Axis         Defined                                         
+   9       Revolve Axis Option  Internal Centerline                             
+   10      Direction            Side 2                                          
+   11      Angle                Defined                                         
+   11.1    Side One             Defined                                         
+   11.1.1  Side One Angle       None                                            
+   11.2    Side Two             Defined                                         
+   11.2.1  Side Two Angle       Variable                                        
+   11.2.2  Value                360.0                                           
+
+ SECTION NAME = Section 1 
+
+
+    FEATURE'S ENTITIES AND GEOMETRY ARE IN LAYER(S):
+
+    Solid geometry of part SAMPLE_PART.
+      SOLID_GEOM - OPERATION = SHOWN
+
+ FEATURE'S DIMENSIONS:
+ d36 = (Displayed:) 360
+       (   Stored:) 360.0 ( 0.5, -0.5 ) 
+ d37 = (Displayed:) 18 General_Dims Dia
+       (   Stored:) 18.0 ( 0.2, -0.2 ) 
+
+ ********************
+
