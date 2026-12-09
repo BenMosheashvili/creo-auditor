@@ -19,6 +19,11 @@ The exe isn't code-signed, so Windows SmartScreen may show "Windows protected yo
 **More info > Run anyway**. Some antivirus tools also falsely flag PyInstaller one-file builds. If you'd
 rather not trust a downloaded exe, build it yourself from source with `build.bat` (see below).
 
+If Windows says **"An Application Control policy has blocked this file"**, Smart App Control is on.
+Smart App Control blocks unsigned apps that don't have a reputation yet, and it has no "Run anyway"
+option. In that case, run from source instead: `python app.py` with the dependencies installed, or
+`.venv\Scripts\python app.py` after one run of `build.bat`.
+
 ## Use
 
 1. Run `CreoAuditor.exe`, or `python app.py` from source. The window opens maximized.

@@ -30,6 +30,36 @@ from typing import Callable
 
 from .parser import file_base_and_version
 
+TEMP_PREFIX = "CreoAuditor_"
+
+
+def _pids(image: str) -> set[int]:
+    """PIDs of running processes with this image name (empty set on any error)."""
+    try:
+        out = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {image}", "/FO", "CSV", "/NH"],
+                             capture_output=True, text=True, timeout=10,
+                             creationflags=CREATE_NO_WINDOW).stdout
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    pids = set()
+    for line in out.splitlines():
+        parts = [s.strip('"') for s in line.split('","')]
+        if len(parts) > 1 and parts[0].lower() == image.lower() and parts[1].isdigit():
+            pids.add(int(parts[1]))
+    return pids
+
+
+def _remove_tree(root: Path, wait_s: float) -> bool:
+    """rmtree that retries while files are still locked; True when the folder is gone."""
+    deadline = time.time() + wait_s
+    while True:
+        shutil.rmtree(root, ignore_errors=True)
+        if not root.exists():
+            return True
+        if time.time() >= deadline:
+            return False
+        time.sleep(0.5)
+
 CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 CREO_EXE_NAMES = ("parametric.exe",)
 DEFAULT_TRAIL_VERSION = 2530      # Creo 12 trail format
@@ -191,7 +221,9 @@ class CreoBatchConverter:
         if creo_already_running():
             self.log("Note: Creo is already open. If your license allows only one session, "
                      "batch conversion may fail and .prt files fall back to the limited scan.")
-        self.work_root = Path(tempfile.mkdtemp(prefix="CreoAuditor_"))
+        self.purge_stale()
+        self._nmsd_before = _pids("nmsd.exe")
+        self.work_root = Path(tempfile.mkdtemp(prefix=TEMP_PREFIX))
         items = self._assign_aliases(prts)                 # [(alias, source)]
         self._session_no = 0
         self._process(items, items, results, progress, cancel)
@@ -253,10 +285,34 @@ class CreoBatchConverter:
             progress(done, len(all_items),
                      f"Converted {sum(1 for c in results.values() if c.inf)}/{len(all_items)}")
 
-    def cleanup(self) -> None:
-        if self.work_root and self.work_root.exists():
-            shutil.rmtree(self.work_root, ignore_errors=True)
-        self.work_root = None
+    def cleanup(self, wait_s: float = 15.0) -> None:
+        """Delete the temp work folder. Creo's xtop.exe can keep its trail/std.out files locked
+        for a few seconds after parametric.exe exits, so retry until they are released."""
+        root, self.work_root = self.work_root, None
+        if root:
+            self._stop_own_name_service()
+            _remove_tree(root, wait_s)
+
+    def _stop_own_name_service(self) -> None:
+        """Creo's batch session starts nmsd.exe (PTC name service), which detaches, outlives Creo
+        by 5 minutes and keeps the temp folder locked. Stop it only if this run started it and no
+        other Creo session (e.g. the user's own) is running, which may be sharing it."""
+        before = getattr(self, "_nmsd_before", None)
+        if before is None or _pids("xtop.exe"):
+            return
+        for pid in _pids("nmsd.exe") - before:
+            _kill_tree(pid)
+
+    @staticmethod
+    def purge_stale(max_age_s: float = 3600.0) -> None:
+        """Remove CreoAuditor_* temp folders left behind by earlier runs (crash, power loss...)."""
+        now = time.time()
+        for d in Path(tempfile.gettempdir()).glob(TEMP_PREFIX + "*"):
+            try:
+                if d.is_dir() and now - d.stat().st_mtime > max_age_s:
+                    _remove_tree(d, 0)
+            except OSError:
+                pass
 
     # -- internals ----------------------------------------------------------------
     @staticmethod

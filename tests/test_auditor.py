@@ -253,6 +253,20 @@ class TestCreoTrailLog(unittest.TestCase):
         self.assertEqual(written, {"good_one": "good_one.inf.1", "generic_x": "generic_x.inf.1"})
         self.assertEqual(attempted, ["good_one", "broken", "missing", "generic_x"])
 
+    def test_stale_temp_folders_are_purged(self):
+        old = Path(tempfile.mkdtemp(prefix="CreoAuditor_"))
+        new = Path(tempfile.mkdtemp(prefix="CreoAuditor_"))
+        (old / "trail.txt.1").write_text("x")
+        t = time.time() - 7200
+        os.utime(old, (t, t))
+        try:
+            CreoBatchConverter.purge_stale()
+            self.assertFalse(old.exists())
+            self.assertTrue(new.exists())                 # a folder another run may be using now
+        finally:
+            shutil.rmtree(old, ignore_errors=True)
+            shutil.rmtree(new, ignore_errors=True)
+
     def test_aliases_are_creo_safe_and_unique(self):
         items = CreoBatchConverter._assign_aliases(
             [Path("a/Part_1.prt.2"), Path("b/part_1.prt.1"), Path("c/חלק.prt.1"), Path("d/x" * 20 + ".prt")])
