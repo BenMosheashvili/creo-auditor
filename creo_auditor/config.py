@@ -29,6 +29,15 @@ DEFAULT_CONFIG: dict = {
     "allowed_datum_names": ["RIGHT", "TOP", "FRONT", "PRT_CSYS_DEF", "ASM_CSYS_DEF",
                             "ASM_RIGHT", "ASM_TOP", "ASM_FRONT"],
     "rules": {},   # rule_id -> {"enabled": bool, "severity": "High|Medium|Low"}
+    "creo": {
+        "enabled": True,          # convert .prt -> .inf with Creo batch mode when Creo is installed
+        "exe_path": "",           # empty = auto-detect parametric.exe
+        "chunk_size": 40,         # parts per Creo session
+        "timeout_base_s": 120,
+        "timeout_per_part_s": 15,
+        "stall_timeout_s": 60,    # restart a session whose log stops growing
+        "trail_version": 2530,
+    },
 }
 
 

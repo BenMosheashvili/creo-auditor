@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Callable
 
-from .parser import CreoModel, Feature
+from .parser import NON_MODELING_CATEGORIES, CreoModel, Feature
 
 # --------------------------------------------------------------------------- types
 
@@ -42,6 +42,16 @@ class FileResult:
     score: int = 100
     passed: bool = True
     error: str | None = None
+    limited: bool = False      # only some rules could run (binary .prt without Creo)
+
+    @property
+    def result(self) -> str:
+        """PASS / FAIL / LIMITED / ERROR. LIMITED never counts as a pass: most rules could not run."""
+        if self.error:
+            return "ERROR"
+        if self.limited and self.passed:
+            return "LIMITED"
+        return "PASS" if self.passed else "FAIL"
 
     def count(self, severity: str) -> int:
         return sum(1 for f in self.findings if f.severity == severity)
@@ -80,6 +90,8 @@ def r01_default_feature_names(m: CreoModel, cfg: dict):
     for f in m.features:
         if is_datum(f) or f.category == "SKETCH":
             continue   # datums -> R07, sketches -> R02
+        if f.category in NON_MODELING_CATEGORIES or f.category == "PATTERN":
+            continue   # cross sections, groups and pattern leaders are not renamed by convention
         if not f.name:
             out.append((f, f"{f.type_header or f.category} has no custom name (Creo default name kept)."))
         elif DEFAULT_NAME_RE.match(f.name):
@@ -93,6 +105,19 @@ def r02_standalone_sketch(m: CreoModel, cfg: dict):
 
 
 DEPTH_ELEMENTS = re.compile(r"^(side (one|two) depth|depth|depth type|side \d depth)$", re.I)
+HOLE_DEPTH_ELEMENTS = re.compile(r"^(depth element|depth|side one depth|depth one)$", re.I)
+BLIND_VALUES = ("variable", "blind")
+
+
+def depth_elements(f: Feature):
+    """The depth options that define how far the feature goes.
+
+    Holes list their own depth first; a later 'Depth Element' (just before 'Thread Depth')
+    is the thread depth of a tapped hole and must not be judged."""
+    if f.category == "HOLE":
+        first = next((e for e in f.elements if HOLE_DEPTH_ELEMENTS.match(e.name)), None)
+        return [first] if first else []
+    return [e for e in f.elements if DEPTH_ELEMENTS.match(e.name)]
 
 
 def r03_blind_instead_of_through_all(m: CreoModel, cfg: dict):
@@ -103,8 +128,7 @@ def r03_blind_instead_of_through_all(m: CreoModel, cfg: dict):
             continue
         if not (removes_material(f) or cfg.get("blind_check_protrusions")):
             continue
-        blind = [e for e in f.elements
-                 if DEPTH_ELEMENTS.match(e.name) and e.info.lower() in ("variable", "blind")]
+        blind = [e for e in depth_elements(f) if e.info.lower() in BLIND_VALUES]
         if blind:
             sides = ", ".join(f"{e.name} = {e.info}" for e in blind)
             out.append((f, f"Blind depth used ({sides}) - use Through All / Up To for cuts."))
@@ -126,7 +150,9 @@ def r05_excess_dimensions(m: CreoModel, cfg: dict):
 def r06_unlearned_features(m: CreoModel, cfg: dict):
     learned = {x.upper() for x in cfg.get("learned_features", [])}
     return [(f, f"Feature type '{f.category}' is not in the learned feature list.")
-            for f in m.features if f.category and f.category.upper() not in learned]
+            for f in m.features
+            if f.category and f.category not in NON_MODELING_CATEGORIES
+            and f.category.upper() not in learned]
 
 
 def r07_default_datum_names(m: CreoModel, cfg: dict):
@@ -304,4 +330,5 @@ def audit_model(model: CreoModel, cfg: dict) -> FileResult:
     res.passed = res.score >= int(cfg.get("pass_score", 70))
     if cfg.get("fail_on_high", True) and res.count("High"):
         res.passed = False
+    res.limited = model.source_kind == "prt" or model.limited
     return res

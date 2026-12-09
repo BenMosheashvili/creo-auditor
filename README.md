@@ -3,12 +3,14 @@
 
 # Creo Auditor
 
-Offline Windows desktop app that audits a folder of PTC Creo files against 15 CAD modeling rules and
-exports an Excel report. It runs fully offline: no AI, no internet, no Creo license.
+Offline Windows desktop app that audits Creo part files (a whole folder, or a single file) against 15 CAD
+modeling rules and exports an Excel report. It runs fully offline: no AI, no internet. Creo is optional:
+if it's installed, `.prt` files get the full audit; without it, `.inf` files still get the full audit.
 
 > **Disclaimer:** This is an independent open-source project. It is not affiliated with, endorsed by
 > or sponsored by PTC Inc. "Creo" is a trademark of PTC Inc. and is used here only to describe which
-> files the tool reads. The tool does not use any PTC code. It only reads text files that Creo writes.
+> files the tool reads. The tool contains no PTC code. It reads the text files Creo writes and, if Creo
+> is installed, asks your own Creo to write them.
 
 ## Download
 
@@ -19,23 +21,41 @@ rather not trust a downloaded exe, build it yourself from source with `build.bat
 
 ## Use
 
-1. Run `CreoAuditor.exe`, or `python app.py` from source.
-2. Pick a folder and press **Run Audit**. Subfolders are scanned. Creo version suffixes such as
-   `part.inf.3` are handled, and by default only the latest version of each model is audited.
-3. Click a file to see its findings. Double-click a finding to see how to fix it.
+1. Run `CreoAuditor.exe`, or `python app.py` from source. The window opens maximized.
+2. Press **Browse Folder…** to audit a whole folder, or **Browse File…** to audit one `.prt` or `.inf`
+   file. Then press **Run Audit** (press **Stop** to cancel). In a folder, subfolders are scanned, Creo
+   version suffixes such as `part.prt.3` are handled, and by default only the latest version of each
+   model is audited.
+3. Click a file to see its findings. Double-click a finding to see how to fix it. The **Read as**
+   column shows how each file was read (see below).
 4. Press **Export Excel**. The workbook has these sheets: **Summary**, **Findings**, **Rule Matrix**,
    **Features** (the full feature inventory) and **Rules** (the settings used).
 
-Headless: `python audit_cli.py <folder> [-o report.xlsx]`. It exits with 1 if any file fails.
+Headless: `python audit_cli.py <folder-or-file> [-o report.xlsx] [--no-creo]`. It exits with 1 if any
+file fails.
 
-### Getting the `.inf` file from Creo
-Use **Tools > Model Information > Feature** for all features, or **Info > Feature**, then save the
-output. Creo writes `<model>.inf` (with a version suffix such as `.inf.1`). This text file gives a full
-audit.
+### How `.prt` files are read
 
-`.prt` files are binary and compressed. They only get a best-effort scan for plain-text feature names,
-so only R01, R02, R06 and R07 can run on them. The other rules show **N/A**. When a `.inf` and a `.prt`
-share the same name, the `.inf` is used.
+`.prt` files are binary, so the app needs Creo's own text output (`.inf`) for a full audit. It gets it in
+this order:
+
+| Read as | When | Rules |
+|---|---|---|
+| **PRT (via Creo)** | Creo Parametric is installed. The app runs Creo in the background (`-g:no_graphics`, no window), opens each part and saves **Tools > Model Information** as `.inf`. Your files are copied to a temp folder first, so they are never changed. | all 15 |
+| **PRT (sibling .inf)** | Creo isn't available, but a `<model>.inf.N` sits next to the `.prt`. Matching ignores version numbers and capitals (`ben_hw06_ex2.inf.1` matches `BEN_HW06_EX2.prt.3`). | all 15 |
+| **PRT (limited)** | Neither. Only plain-text feature names can be read. | R01, R02, R06, R07; the rest show **N/A** |
+
+Creo is found automatically (Windows registry and `C:\Program Files\PTC`). You can also set the path to
+`parametric.exe` under **Rules & Settings**. Creo runs about 40 parts per session, taking roughly 1–2 s
+per part after a 5–10 s start. If Creo is already open and your license allows only one session, the
+conversion fails cleanly and the app falls back to the sibling `.inf` or the limited scan. The conversion
+was developed and tested with Creo Parametric 12.4.
+
+When a folder has both `model.inf` and `model.prt`, only one is audited. That's the `.inf`, unless Creo
+can convert the `.prt` and the `.prt` is newer (the `.inf` would then be out of date).
+
+To make an `.inf` by hand in Creo, use **Tools > Model Information**. Creo writes `<model>.inf.N` to the
+working directory.
 
 ## The 15 rules
 
@@ -66,6 +86,17 @@ file next to the exe.
 A feature that has no `NAME =` line in the `.inf` still has its Creo default name. The app infers that
 name from references such as `Surf:F5(EXTRUDE_1)` when it can.
 
+The parser was checked against hundreds of real Creo 12 model-info files. It handles:
+- long parent/child lists that wrap onto several lines
+- old-style `TYPE = ROUND - EDGE …` blocks
+- `FIRST FEATURE`, `Mirrored HOLE`, pattern leaders (pattern dimensions don't count toward R05)
+- cross sections and groups (ignored by R01/R06)
+- family-table `GENERIC PART` models
+- renamed dimensions such as `body_dia`
+- `RELATIONS` sections, which never feed names, statuses or dimensions
+
+For holes, R03 checks the hole's own depth, not the thread depth of a tapped hole.
+
 ## Build the exe
 
 ```bat
@@ -82,12 +113,20 @@ then installs from `wheels\`.
 ```
 app.py                  GUI (CustomTkinter)
 audit_cli.py            command-line runner
-creo_auditor/parser.py  .inf parser + .prt string scan
-creo_auditor/rules.py   15 rules + scoring
-creo_auditor/report.py  Excel export (openpyxl)
-creo_auditor/scanner.py folder discovery / version handling
-creo_auditor/config.py  defaults + rules_config.json
-tests/                  unit tests + sample files
+creo_auditor/parser.py     .inf parser + .prt string scan
+creo_auditor/creo_batch.py Creo detection + background .prt -> .inf conversion
+creo_auditor/rules.py      15 rules + scoring
+creo_auditor/report.py     Excel export (openpyxl)
+creo_auditor/scanner.py    folder / single-file discovery, version and .inf/.prt matching
+creo_auditor/config.py     defaults + rules_config.json
+tests/                     unit tests + sample files
+```
+
+To also test the real Creo conversion, point the tests at a folder of `.prt` files:
+
+```bat
+set CREO_AUDITOR_TEST_PRT_DIR=C:\path\to\parts
+.venv\Scripts\python -m unittest discover -s tests
 ```
 
 ## License

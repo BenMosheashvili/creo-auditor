@@ -1,0 +1,262 @@
+
+ GENERIC PART FORMATS_PART
+
+ MATERIAL FILENAME: STEEL
+
+Units info for the major system 'Inch lbm Second (Pro/E Default)'
+
+                   Length  in
+                     Mass  lbm
+ FEATURES:
+
+
+ FEATURE NUMBER       1
+ INTERNAL FEATURE ID  1
+ CHILDREN = 40(#2) 50(#3) 60(#4) 70(#5) 80(#6) 90(#7) 100(#8) 110(#9)
+           120(#10) 130(#11) 140(#12)
+
+
+ FIRST FEATURE: Revolve
+
+  NO.     ELEMENT NAME       INFO
+  ---     -------------      -------------
+   1      Feature Name       Defined
+   6      Angle              Defined
+   6.1.1  Side One Angle     Variable
+   6.1.2  Value              360.00
+
+ SECTION NAME = S2D0001
+
+ NAME = SHAFT_BODY
+
+
+ FEATURE'S DIMENSIONS:
+ body_dia = (Displayed:) 1.5310 Dia
+            (   Stored:) 1.531 ( 0.001, -0.001 )
+ length = (Displayed:) 5.0000
+          (   Stored:) 5.0 ( 0.0001, -0.0001 )
+
+ ********************
+
+
+ FEATURE NUMBER       2
+ INTERNAL FEATURE ID  40
+ PARENTS = 1(#1)
+ TYPE = ROUND - EDGE - CONSTANT RADIUS
+
+ INTERSECTION = SIMPLE
+
+
+ FEATURE'S DIMENSIONS:
+ U = (Displayed:) .1250R
+     (   Stored:) 0.125 ( 0.0001, -0.0001 )
+
+ ********************
+
+
+ FEATURE NUMBER       3
+ INTERNAL FEATURE ID  50
+ PARENTS = 1(#1)
+
+ CHAMFER: Edge
+
+ NO. ELEMENT NAME    INFO                                            STATUS
+ --- ------------ -----------                                        ------
+  1  Scheme       45 x d                                             Defined
+  2  Edge Refs                                                       Undefined
+
+ FEATURE'S DIMENSIONS:
+ chmf = (Displayed:) .1470 X 45 Deg
+        (   Stored:) 0.146976 ( 0.001, -0.001 )
+
+ ********************
+
+
+ FEATURE NUMBER       4
+ INTERNAL FEATURE ID  60
+ PARENTS = 1(#1)
+  BACKED UP REFERENCES ARE ACTIVE\
+
+
+ Mirrored HOLE
+
+  NO.    ELEMENT NAME          INFO
+  ---    -------------         -------------
+   1     Hole                  Defined
+   1.1   Hole Type             Standard Hole
+   1.2   Standard Type         Tapped Hole
+   1.10  Depth Element         Through All
+   1.13  Depth Element         Blind
+   1.14  Thread Depth          12.000
+
+ THIS FEATURE WAS CREATED BY MIRRORING
+
+ ********************
+
+
+ FEATURE NUMBER       5
+ INTERNAL FEATURE ID  70
+ PARENTS = 1(#1)
+
+
+ HOLE
+
+  NO.      ELEMENT NAME           INFO
+  ---      -------------          -------------
+   1       Hole                   Defined
+   1.1     Hole Type              Custom
+   1.6     Depth Element          Blind
+   1.9     Flip                   Side 1
+
+ NAME = BLIND_BORE
+
+
+ ********************
+
+
+ FEATURE NUMBER       6
+ INTERNAL FEATURE ID  80
+
+ NO. ELEMENT NAME    INFO                                            STATUS
+ --- ------------ -----------                                        ------
+  1  Type         Dimension                                          Defined
+  4  1st Dir Inst 22,                                                Defined
+
+ LEADER OF A (22 X 1) DIM GENERAL PATTERN
+
+
+ MAIN PATTERN DIMENSIONS:
+ d77 = (Displayed:) .6250
+       (   Stored:) 0.625 ( 0.0001, -0.0001 )
+ d11 = (Displayed:) 45.0
+       (   Stored:) 45.0 ( 0.5, -0.5 )
+ d12 = (Displayed:) 45.00
+       (   Stored:) 45.0 ( 0.5, -0.5 )
+ d13 = (Displayed:) 16.36
+       (   Stored:) 16.36 ( 0.5, -0.5 )
+ d21 = (Displayed:) 45.00
+       (   Stored:) 45.0 ( 0.5, -0.5 )
+ d22 = (Displayed:) 5.00
+       (   Stored:) 5.0 ( 0.5, -0.5 )
+ d23 = (Displayed:) 6.00
+       (   Stored:) 6.0 ( 0.5, -0.5 )
+
+ ********************
+
+
+ FEATURE NUMBER       7
+ INTERNAL FEATURE ID  90
+ PARENTS = 1(#1)
+
+
+ Cross Section
+
+  NO.      ELEMENT NAME                INFO
+  ---      -------------               -------------
+   1       Feature Name                Defined
+   11.1.2  Constr References           Surface FRONT of feat #99 (DATUM PLANE)
+
+
+ ********************
+
+
+ FEATURE NUMBER       8
+ INTERNAL FEATURE ID  100
+
+
+ GROUP HEAD
+
+  NO.   ELEMENT NAME  INFO
+  ---   -------------  -------------
+   1    Name          Defined
+
+ NAME = SMALL-CIR
+
+
+
+ MEMBER OF A GROUP, NAME = SMALL-CIR
+  LEADING FEATURE OF THE GROUP: ID = 100
+
+ ********************
+
+
+ FEATURE NUMBER       9
+ INTERNAL FEATURE ID  110
+ PARENTS = 1(#1)
+
+
+ PROTRUSION: Blend, Parallel, Regular Sec, Sketched Sec
+
+  NO.     ELEMENT NAME       INFO
+  ---     -------------      -------------
+   1      Feature Name       Defined
+   2      Sections           Defined
+
+ NAME = TRANSITION
+
+
+ ********************
+
+
+ FEATURE NUMBER       10
+ INTERNAL FEATURE ID  120
+ PARENTS = 1(#1)
+
+
+ Mirror
+
+  NO.   ELEMENT NAME   INFO
+  ---   -------------  -------------
+   1    Feature Name   Defined
+   2    Mirror Plane   FRONT:F99(DATUM PLANE)
+
+ NAME = MIRROR_HALF
+
+
+ ********************
+
+
+ FEATURE NUMBER       11
+ INTERNAL FEATURE ID  130
+ PARENTS = 1(#1)
+
+
+ ROUND: General
+
+  NO.   ELEMENT NAME   INFO
+  ---   -------------  -------------
+   1    Feature Name   Defined
+   2    Sets           Defined
+
+
+ FEATURE'S DIMENSIONS:
+ d40 = (Displayed:) 2 General_DimsR
+       (   Stored:) 2.0 ( 0.001, -0.001 )
+
+ RELATIONS:
+   /* NAME = NOT_A_NAME  - this comment must not rename the feature
+   d40 = length / 2.5
+   /* SUPPRESSED and FAILED here are relation text, not a status
+
+ ********************
+
+
+ FEATURE NUMBER       12
+ INTERNAL FEATURE ID  140
+ PARENTS = 1(#1)
+
+
+ PROTRUSION: Extrude
+
+  NO.     ELEMENT NAME       INFO
+  ---     -------------      -------------
+   1      Feature Name       Defined
+   3      Material           Add
+
+ NAME = BOSS
+
+
+ ********************
+
+ RELATIONS FOR PART FORMATS_PART:
+   length = 5 * body_dia

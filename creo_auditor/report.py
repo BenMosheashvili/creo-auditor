@@ -24,6 +24,7 @@ WRAP = Alignment(wrap_text=True, vertical="top")
 FILLS = {
     "PASS": PatternFill("solid", fgColor="D6F0DC"),
     "FAIL": PatternFill("solid", fgColor="F8D3D0"),
+    "LIMITED": PatternFill("solid", fgColor="FCE8C3"),
     "High": PatternFill("solid", fgColor="F8D3D0"),
     "Medium": PatternFill("solid", fgColor="FCE8C3"),
     "Low": PatternFill("solid", fgColor="E3ECF7"),
@@ -31,6 +32,17 @@ FILLS = {
     "OFF": PatternFill("solid", fgColor="EDEDED"),
     "ERROR": PatternFill("solid", fgColor="E5D3F2"),
 }
+
+
+def source_label(model) -> str:
+    """How the file was read: INF, PRT via Creo, PRT via a sibling .inf, or limited PRT scan."""
+    if getattr(model, "converted_by_creo", False):
+        return "PRT (via Creo)"
+    if model.source_kind == "prt":
+        return "PRT (limited)"
+    if getattr(model, "inf_path", None) is not None and Path(model.inf_path) != Path(model.path):
+        return "PRT (sibling .inf)"
+    return "INF"
 
 
 def _table(ws, headers: list[str], rows: list[list], start_row: int = 1,
@@ -65,13 +77,15 @@ def export_report(results: list[FileResult], out_path: Path, cfg: dict, source_f
     ws["A1"] = f"{APP_NAME} - CAD Modeling Rules Audit"
     ws["A1"].font = TITLE_FONT
     total = len(results)
-    passed = sum(1 for r in results if r.passed and not r.error)
+    passed = sum(1 for r in results if r.result == "PASS")
+    limited = sum(1 for r in results if r.result == "LIMITED")
     meta = [
         ("Generated", datetime.now().strftime("%Y-%m-%d %H:%M")),
         ("Folder", source_folder),
         ("Files audited", total),
         ("Passed", passed),
-        ("Failed", total - passed),
+        ("Failed", total - passed - limited),
+        ("Limited (only 4 of 15 rules could run)", limited),
         ("Pass score", f">= {cfg.get('pass_score', 70)}"
                        + (" and no High findings" if cfg.get("fail_on_high", True) else "")),
         ("Tool version", __version__),
@@ -86,13 +100,13 @@ def export_report(results: list[FileResult], out_path: Path, cfg: dict, source_f
     for r in results:
         m = r.model
         notes = r.error or "; ".join(m.parse_warnings)
-        result = "ERROR" if r.error else ("PASS" if r.passed else "FAIL")
-        rows.append([m.path.name, str(m.path.parent), m.source_kind.upper(), m.model_name, m.model_type,
+        result = r.result
+        rows.append([m.path.name, str(m.path.parent), source_label(m), m.model_name, m.model_type,
                      m.units_system or "", m.material or "", len(m.features),
                      r.count("High"), r.count("Medium"), r.count("Low"), len(r.findings),
                      r.score, result, notes])
     _table(ws, headers, rows, start_row=start,
-           widths=[30, 30, 8, 22, 10, 8, 24, 9, 7, 9, 7, 9, 8, 9, 60], wrap_cols={15})
+           widths=[30, 30, 17, 22, 10, 8, 24, 9, 7, 9, 7, 9, 8, 9, 60], wrap_cols={15})
     res_col = headers.index("Result") + 1
     for i in range(start + 1, start + 1 + len(rows)):
         cell = ws.cell(row=i, column=res_col)
@@ -130,7 +144,7 @@ def export_report(results: list[FileResult], out_path: Path, cfg: dict, source_f
             n = sum(1 for f in r.findings if f.rule_id == rule.id)
             cells.append(f"FAIL ({n})" if st == "FAIL" else st)
         rows.append([r.model.path.name] + cells +
-                    [r.score, "ERROR" if r.error else ("PASS" if r.passed else "FAIL")])
+                    [r.score, r.result])
     _table(ws, headers, rows, widths=[30] + [10] * len(RULES) + [8, 9])
     for i in range(2, 2 + len(rows)):
         for c in range(2, len(headers) + 1):
