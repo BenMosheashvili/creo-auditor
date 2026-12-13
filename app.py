@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import queue
+import sys
 import threading
 import traceback
 from datetime import datetime
@@ -50,11 +51,17 @@ def _work_area(root) -> tuple[int, int, int, int]:
     return 0, 0, root.winfo_screenwidth(), root.winfo_screenheight()
 
 
+APP_USER_MODEL_ID = "CreoAuditor.App"      # the desktop shortcut uses the same id
+ICON_PATH = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "assets" / "icon.ico"
+
+
 class AuditorApp(ctk.CTk):
     def __init__(self):
         super().__init__()
         ctk.set_appearance_mode("System")
         ctk.set_default_color_theme("blue")
+        if ICON_PATH.is_file() and sys.platform == "win32":
+            self.iconbitmap(default=str(ICON_PATH))
         self.title(f"{APP_NAME} {__version__}")
         self.minsize(980, 620)
         self._place_window(1280, 800)
@@ -652,6 +659,9 @@ class AuditorApp(ctk.CTk):
 
 
 def main():
+    if sys.platform == "win32":
+        import ctypes      # own taskbar entry and icon instead of Python's
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_USER_MODEL_ID)
     app = AuditorApp()
     app.mainloop()
 

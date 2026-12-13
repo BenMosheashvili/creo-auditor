@@ -48,6 +48,8 @@ if exist build rmdir /s /q build
 if exist dist\CreoAuditor.exe del /q dist\CreoAuditor.exe
 "%VPY%" -m PyInstaller --noconfirm --clean --onefile --windowed ^
     --name CreoAuditor ^
+    --icon assets\icon.ico ^
+    --add-data "assets\icon.ico;assets" ^
     --collect-data customtkinter ^
     --hidden-import openpyxl.cell._writer ^
     app.py || goto :fail
