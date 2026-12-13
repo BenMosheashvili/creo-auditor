@@ -33,8 +33,10 @@ option. In that case, run from source instead: `python app.py` with the dependen
    model is audited.
 3. Click a file to see its findings. Double-click a finding to see how to fix it. The **Read as**
    column shows how each file was read (see below).
-4. Press **Export Excel**. The workbook has these sheets: **Summary**, **Findings**, **Rule Matrix**,
-   **Features** (the full feature inventory) and **Rules** (the settings used).
+4. Press **Export Excel**. The workbook opens on two Hebrew sheets: **סיכום** (result, score and what to
+   fix per file) and **איך לתקן** (where each problem is and how to fix it). The technical sheets
+   (**Summary**, **Findings**, **Rule Matrix**, **Features**, **Rules**) are hidden; right-click a tab >
+   **Unhide** to see them.
 
 Headless: `python audit_cli.py <folder-or-file> [-o report.xlsx] [--no-creo]`. It exits with 1 if any
 file fails.
@@ -82,7 +84,8 @@ working directory.
 | R14 | Too many parent references (> 4) | Low |
 | R15 | Datum feature not on a layer | Low |
 
-**Score** = 100 − (High × 10 + Medium × 5 + Low × 2). A file passes when the score is at least 70 and
+**Score** = 100 minus 10 (High), 5 (Medium) or 2 (Low) for each rule that is broken, counted once however
+many features break it. A file passes when the score is at least 70 and
 it has no High finding. You can change all of this in the **Rules & Settings** tab: turn rules on or
 off, change severities and thresholds, and edit the learned-feature list. **Save settings** writes
 `rules_config.json` next to the exe (or next to `app.py`). To give everyone the same rules, ship that

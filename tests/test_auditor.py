@@ -20,6 +20,13 @@ from creo_auditor.scanner import audit_files, collect_targets, find_creo_files  
 SAMPLES = ROOT / "tests" / "samples"
 
 
+def no_sweep_config():
+    """Defaults without SWEEP, so the samples' sweep counts as an unlearned feature."""
+    cfg = default_config()
+    cfg["learned_features"].remove("SWEEP")
+    return cfg
+
+
 def rules_hit(result):
     return {rid for rid, st in result.rule_status.items() if st == "FAIL"}
 
@@ -61,13 +68,13 @@ class TestRealSample(unittest.TestCase):
         self.assertEqual(rules_hit(r), {"R01", "R11", "R12"})
         self.assertEqual(sum(f.rule_id == "R01" for f in r.findings), 4)
         self.assertEqual(sum(f.rule_id == "R12" for f in r.findings), 3)
-        self.assertEqual(r.score, 72)
+        self.assertEqual(r.score, 91)               # each broken rule counts once
         self.assertTrue(r.passed)
 
 
 class TestBadSample(unittest.TestCase):
     def test_all_problem_rules_fire(self):
-        r = audit_model(parse_file(SAMPLES / "bad_part.inf"), default_config())
+        r = audit_model(parse_file(SAMPLES / "bad_part.inf"), no_sweep_config())
         self.assertEqual(rules_hit(r), {"R01", "R02", "R03", "R04", "R05", "R06", "R07", "R09",
                                         "R10", "R12", "R13", "R14", "R15"})
         self.assertFalse(r.passed)
@@ -96,7 +103,7 @@ class TestFolderAndReport(unittest.TestCase):
             files = find_creo_files(d)
             self.assertEqual(sorted(p.name for p in files), ["sample_part.inf.3", "widget.prt.4"])
 
-            results = audit_files(files, default_config())
+            results = audit_files(files, no_sweep_config())
             prt = next(r for r in results if r.model.source_kind == "prt")
             self.assertEqual({f.name for f in prt.model.features}, {"EXTRUDE_3", "SWEEP_1"})
             self.assertEqual(prt.rule_status["R03"], "N/A")
@@ -105,7 +112,7 @@ class TestFolderAndReport(unittest.TestCase):
             out = export_report(results, d / "report.xlsx", default_config(), str(d))
             from openpyxl import load_workbook
             wb = load_workbook(out)
-            self.assertEqual(wb.sheetnames, ["Summary", "Findings", "Rule Matrix", "Features", "Rules"])
+            self.assertEqual(wb.sheetnames, ["סיכום", "איך לתקן", "Summary", "Findings", "Rule Matrix", "Features", "Rules"])
             self.assertGreater(wb["Findings"].max_row, 5)
 
 
@@ -115,7 +122,9 @@ class TestRealWorldFormats(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.m = parse_file(SAMPLES / "formats_part.inf.2")
-        cls.r = audit_model(cls.m, default_config())
+        cfg = default_config()
+        cfg["learned_features"].remove("BLEND")
+        cls.r = audit_model(cls.m, cfg)
 
     def f(self, n):
         return self.m.feature(n)

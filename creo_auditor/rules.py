@@ -325,7 +325,9 @@ def audit_model(model: CreoModel, cfg: dict) -> FileResult:
                 feature_type=(feat.type_header or feat.category) if feat else "",
             ))
     weights = cfg.get("severity_weights", {})
-    penalty = sum(int(weights.get(f.severity, 0)) for f in res.findings)
+    # each broken rule costs points once, however many features break it
+    broken = {f.rule_id: f.severity for f in res.findings}
+    penalty = sum(int(weights.get(sev, 0)) for sev in broken.values())
     res.score = max(0, 100 - penalty)
     res.passed = res.score >= int(cfg.get("pass_score", 70))
     if cfg.get("fail_on_high", True) and res.count("High"):

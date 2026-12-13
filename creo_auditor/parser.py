@@ -388,6 +388,14 @@ def unit_code(units_text: str) -> str:
     return c.group(1) if c else units_text.strip()
 
 
+def custom_unit_code(head: str) -> str | None:
+    """Creo calls a system 'Custom' even when its length/mass/time units are exactly mmKs."""
+    found = dict(re.findall(r"^\s*(Length|Mass|Time)\s+(\S+)\s*$", head, re.M))
+    if (found.get("Length"), found.get("Mass"), found.get("Time")) == ("mm", "kg", "sec"):
+        return "mmKs"
+    return None
+
+
 def _model_relations(text: str) -> list[str]:
     """Relations listed outside any feature block (e.g. at the end of the file)."""
     out: list[str] = []
@@ -423,6 +431,8 @@ def parse_inf_text(text: str, path: Path) -> CreoModel:
     if (m := RE_UNITS.search(text)):
         model.units_text = m.group(1)
         model.units_system = unit_code(m.group(1))
+        if model.units_system.lower() == "custom":
+            model.units_system = custom_unit_code(head or text) or model.units_system
 
     for b in RE_SEPARATOR.split(text):
         f = _parse_feature_block(b)

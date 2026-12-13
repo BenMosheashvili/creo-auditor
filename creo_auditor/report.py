@@ -67,13 +67,80 @@ def _table(ws, headers: list[str], rows: list[list], start_row: int = 1,
             ws.column_dimensions[get_column_letter(i)].width = w
 
 
+# rule id -> (problem, how to fix), shown on the Hebrew sheets
+HEBREW = {
+    "R01": ("פיצ'ר בלי שם משלו", "לחיצה ימנית על הפיצ'ר בעץ > Rename, ולתת שם שמתאר אותו"),
+    "R02": ("סקיצה נפרדת (SKETCH)", "להגדיר את הסקיצה בתוך הפיצ'ר (Placement > Define)"),
+    "R03": ("עומק Blind בחיתוך", "לשנות את העומק ל-Through All"),
+    "R04": ("פיצ'ר מושהה (Suppressed)", "להחזיר אותו (Resume) או למחוק"),
+    "R05": ("יותר מדי מידות בפיצ'ר", "להשתמש באילוצים או לפצל לכמה פיצ'רים"),
+    "R06": ("פיצ'ר שלא נלמד", "לבנות עם פיצ'רים שנלמדו, או להוסיף אותו לרשימה ב-Rules & Settings"),
+    "R07": ("שם ברירת מחדל למישור / ציר / נקודה", "לשנות שם (למשל DTM1 ל-MID_PLANE)"),
+    "R08": ("חסרים 3 מישורי הבסיס בהתחלה", "להתחיל את הקובץ מתבנית"),
+    "R09": ("אין מערכת צירים", "להוסיף Coordinate System"),
+    "R10": ("מערכת יחידות שגויה", "File > Prepare > Model Properties > Units"),
+    "R11": ("לא הוגדר חומר", "File > Prepare > Model Properties > Material"),
+    "R12": ("סקיצה על פאה של המודל", "להעביר את הסקיצה למישור (Datum Plane)"),
+    "R13": ("פיצ'ר שנכשל", "לתקן את ההפניות ולעשות Regenerate"),
+    "R14": ("יותר מדי הפניות (Parents)", "להפנות למישורים וצירים ולא לקצוות"),
+    "R15": ("מישור / ציר לא משויך לשכבה", "להוסיף אותו לשכבה (Layer)"),
+}
+HEBREW_RESULT = {"PASS": "עבר", "FAIL": "נכשל", "LIMITED": "נבדק חלקית", "ERROR": "שגיאה"}
+HEBREW_SEVERITY = {"High": "חמור", "Medium": "בינוני", "Low": "קל"}
+
+
+def _rtl(ws):
+    """Right-to-left sheet with right-aligned, wrapped cells, printable on one page width."""
+    ws.sheet_view.rightToLeft = True
+    for row in ws.iter_rows():
+        for cell in row:
+            cell.alignment = Alignment(wrap_text=True, vertical="top", horizontal="right", readingOrder=2)
+    ws.page_setup.orientation = "landscape"
+    ws.page_setup.fitToHeight = 0
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+
+
+def _hebrew_sheets(wb: Workbook, results: list[FileResult]):
+    summary, details = [], []
+    for r in results:
+        by_rule: dict[str, list] = {}
+        for f in r.findings:
+            by_rule.setdefault(f.rule_id, []).append(f)
+        ordered = sorted(by_rule.items(), key=lambda kv: (["High", "Medium", "Low"].index(kv[1][0].severity), kv[0]))
+        todo = []
+        for rule_id, found in ordered:
+            problem, fix = HEBREW.get(rule_id, (found[0].rule_title, found[0].recommendation))
+            where = [f"#{f.feature_no} " + (f.feature_type if f.feature_name.startswith("<") else f.feature_name)
+                     for f in found if f.feature_no is not None]
+            todo.append(f"• {problem}" + (f" ({len(where)})" if len(where) > 1 else ""))
+            details.append([r.model.path.name, HEBREW_SEVERITY.get(found[0].severity, found[0].severity),
+                            problem, "\n".join(where) or "כל המודל", fix])
+        if r.error:
+            todo = [r.error]
+        elif r.limited:
+            todo.append("הקובץ נבדק רק לפי חלק מהכללים (Creo לא המיר אותו)")
+        summary.append([r.model.path.name, HEBREW_RESULT[r.result], r.score, "\n".join(todo) or "הכל תקין"])
+
+    ws = wb.active
+    ws.title = "סיכום"
+    _table(ws, ["קובץ", "תוצאה", "ציון", "מה לתקן"], summary, widths=[30, 14, 8, 60])
+    _rtl(ws)
+    for i, r in enumerate(results, 2):
+        ws.cell(row=i, column=2).fill = FILLS.get(r.result, FILLS["N/A"])
+        ws.cell(row=i, column=2).font = Font(bold=True)
+
+    ws = wb.create_sheet("איך לתקן")
+    _table(ws, ["קובץ", "חומרה", "הבעיה", "איפה", "איך לתקן"], details, widths=[28, 9, 34, 30, 60])
+    _rtl(ws)
+
+
 def export_report(results: list[FileResult], out_path: Path, cfg: dict, source_folder: str = "") -> Path:
     out_path = Path(out_path)
     wb = Workbook()
 
     # ------------------------------------------------------------------ Summary
-    ws = wb.active
-    ws.title = "Summary"
+    _hebrew_sheets(wb, results)
+    ws = wb.create_sheet("Summary")
     ws["A1"] = f"{APP_NAME} - CAD Modeling Rules Audit"
     ws["A1"].font = TITLE_FONT
     total = len(results)
@@ -203,6 +270,9 @@ def export_report(results: list[FileResult], out_path: Path, cfg: dict, source_f
     for i, (k, v) in enumerate(settings, r0 + 1):
         ws.cell(row=i, column=1, value=k)
         ws.cell(row=i, column=2, value=str(v))
+
+    for name in ("Summary", "Findings", "Rule Matrix", "Features", "Rules"):
+        wb[name].sheet_state = "hidden"     # technical detail: right-click a tab > Unhide
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(out_path)

@@ -23,7 +23,8 @@ DEFAULT_CONFIG: dict = {
     "learned_features": [
         "DATUM PLANE", "DATUM AXIS", "DATUM POINT", "COORDINATE SYSTEM", "DATUM CURVE",
         "SKETCH", "EXTRUDE", "REVOLVE", "ROUND", "CHAMFER", "HOLE", "SHELL", "RIB",
-        "DRAFT", "PATTERN", "MIRROR",
+        "DRAFT", "PATTERN", "MIRROR", "BLEND", "SWEEP", "BOOLEAN", "USE QUILT",
+        "INDEPENDENT GEOMETRY",
     ],
     "default_material_names": ["", "PTC_SYSTEM_MTRL_PROPS", "UNASSIGNED", "NONE"],
     "allowed_datum_names": ["RIGHT", "TOP", "FRONT", "PRT_CSYS_DEF", "ASM_CSYS_DEF",
