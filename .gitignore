@@ -8,17 +8,41 @@ venv/
 build/
 dist/
 *.spec
+release/
 
 # Offline wheel cache for build.bat
 wheels/
 
-# Local/user files
+# Local settings, editor and OS files
 rules_config.json
+.claude/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# Generated Excel reports (only the sample report in docs/ is published)
 *.xlsx
 ~$*.xlsx
+!docs/*.xlsx
 
-# Creo files outside the test samples (your own models / homework)
-/*.inf
-/*.inf.*
-/*.prt
-/*.prt.*
+# Creo models, anywhere: your own parts and homework never go in the repo
+*.prt
+*.prt.*
+*.asm
+*.asm.*
+*.drw
+*.drw.*
+*.inf
+*.inf.*
+# ...except the synthetic test and sample inputs
+!tests/samples/*.inf
+!tests/samples/*.inf.*
+!docs/example/*.inf
+!docs/example/*.inf.*
+
+# Creo batch leftovers (trail files, logs)
+trail.txt*
+batch_trail.txt
+std.out
+*.log

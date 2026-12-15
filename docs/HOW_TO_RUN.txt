@@ -1,0 +1,27 @@
+Creo Auditor 1.2.0 - how to run
+================================
+
+1. Unzip this folder anywhere (for example to your Desktop).
+2. Double-click CreoAuditor.exe. Nothing to install; it runs fully offline.
+3. Press "Browse Folder..." (a folder of parts) or "Browse File..." (one .prt or .inf),
+   then "Run Audit", then "Export Excel" for the report.
+
+If Creo Parametric is installed, .prt files get the full 15-rule audit (Creo runs in the
+background, no window). Without Creo, .inf files get the full audit and .prt files a
+limited one (4 of 15 rules).
+
+If Windows blocks the exe
+-------------------------
+- "Windows protected your PC" (SmartScreen): click "More info" > "Run anyway".
+  The exe is not code-signed, so Windows doesn't recognise it yet.
+- "An Application Control policy has blocked this file": Smart App Control is on and
+  has no "Run anyway" option. Run from source instead: download "Source code (zip)"
+  from the same Releases page, unzip it, and double-click run.bat (needs Python 3.10+
+  from python.org, and internet once for the first start).
+
+Full documentation: see README.md on the project's GitHub page.
+
+---------------------------------------------------------------------------------------
+בעברית: פותחים את הקובץ CreoAuditor.exe בלחיצה כפולה (אין צורך בהתקנה, ולא צריך
+אינטרנט), בוחרים תיקייה או קובץ, לוחצים Run Audit ואחר כך Export Excel לקבלת הדוח.
+אם Windows חוסם את הקובץ, ראו את ההסבר באנגלית למעלה.

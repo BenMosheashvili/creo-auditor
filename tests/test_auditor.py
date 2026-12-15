@@ -198,11 +198,11 @@ class TestMatchingAndSingleFile(unittest.TestCase):
         return p
 
     def test_inf_matches_prt_with_different_version_and_case(self):
-        self._touch("ben_hw06_ex2.inf.1", SAMPLES / "sample_part.inf.1")
-        self._touch("BEN_HW06_EX2.prt.3", b"\x00\x01", age=100)
-        self._touch("ben_hw06_ex2.prt.2", b"\x00\x01", age=200)
+        self._touch("bracket.inf.1", SAMPLES / "sample_part.inf.1")
+        self._touch("BRACKET.prt.3", b"\x00\x01", age=100)
+        self._touch("bracket.prt.2", b"\x00\x01", age=200)
         files = find_creo_files(self.d)
-        self.assertEqual([p.name for p in files], ["ben_hw06_ex2.inf.1"])
+        self.assertEqual([p.name for p in files], ["bracket.inf.1"])
 
     def test_newer_prt_wins_only_when_creo_can_convert(self):
         self._touch("part_a.inf.1", SAMPLES / "sample_part.inf.1", age=500)
@@ -217,13 +217,13 @@ class TestMatchingAndSingleFile(unittest.TestCase):
         self.assertEqual(collect_targets(self._touch("notes.txt", b"x")), [])
 
     def test_single_prt_uses_sibling_inf_without_creo(self):
-        prt = self._touch("ben_hw06_ex2.prt.3", age=100)
-        self._touch("ben_hw06_ex2.inf.1", SAMPLES / "sample_part.inf.1")
+        prt = self._touch("bracket.prt.3", age=100)
+        self._touch("bracket.inf.1", SAMPLES / "sample_part.inf.1")
         [r] = audit_files(collect_targets(prt), default_config(), creo=None)
         self.assertEqual(source_label(r.model), "PRT (sibling .inf)")
         self.assertEqual(len(r.model.features), 8)
         self.assertEqual(r.rule_status["R03"], "PASS")          # full audit, not N/A
-        self.assertIn("ben_hw06_ex2.inf.1", r.model.parse_warnings[0])
+        self.assertIn("bracket.inf.1", r.model.parse_warnings[0])
 
 
 class TestModelKinds(unittest.TestCase):

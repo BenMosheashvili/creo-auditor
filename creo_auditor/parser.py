@@ -561,7 +561,7 @@ def file_kind(path: Path) -> str | None:
 
 
 def file_base_and_version(path: Path) -> tuple[str, str, int]:
-    """'BEN_HW06_EX2.prt.3' -> ('ben_hw06_ex2', 'prt', 3); unversioned files get version 0."""
+    """'BRACKET.prt.3' -> ('bracket', 'prt', 3); unversioned files get version 0."""
     m = RE_CREO_FILE.match(Path(path).name)
     if not m:
         return Path(path).stem.lower(), "", 0
